@@ -1,0 +1,27 @@
+name: Alpaca paper connection test
+
+on:
+  schedule:
+    - cron: "42 9,10,11,12,13,14,15 * * 1-5"
+      timezone: America/New_York
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alpaca-paper-background
+  cancel-in-progress: false
+
+jobs:
+  paper-round-trip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run one paper-only round trip
+        env:
+          ALPACA_PAPER_KEY_ID: ${{ secrets.ALPACA_PAPER_KEY_ID }}
+          ALPACA_PAPER_SECRET_KEY: ${{ secrets.ALPACA_PAPER_SECRET_KEY }}
+        run: node scripts/alpaca-paper-background.mjs
