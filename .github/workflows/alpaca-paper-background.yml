@@ -2,9 +2,6 @@ name: Alpaca paper connection test
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/alpaca-paper-background.yml']
   schedule:
     - cron: "42 9,10,11,12,13,14,15 * * 1-5"
       timezone: America/New_York
