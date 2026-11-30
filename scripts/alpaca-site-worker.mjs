@@ -10,7 +10,7 @@ const secureHeaders = {
 
 const json = (body, status = 200) => Response.json(body, { status, headers: secureHeaders });
 
-export async function handle(request, assets, upstream = fetch) {
+export async function handle(request, assets, upstream = (url, options) => fetch(url, options)) {
   const url = new URL(request.url);
   if (url.pathname !== "/api/alpaca-paper") {
     const path = url.pathname === "/" ? "/index.html" : url.pathname;
@@ -37,9 +37,13 @@ export async function handle(request, assets, upstream = fetch) {
   if (!credential(key) || !credential(secret) || typeof symbol !== "string" || !/^[A-Z][A-Z0-9.-]{0,9}$/.test(symbol)) {
     return json({error:"Enter your Alpaca paper key ID, secret, and a valid stock symbol."},400);
   }
-  const headers = {"APCA-API-KEY-ID":key,"APCA-API-SECRET-KEY":secret};
+  const headers = {
+    "APCA-API-KEY-ID": key,
+    "APCA-API-SECRET-KEY": secret,
+    "Cache-Control": "no-store"
+  };
   const read = endpoint => upstream(endpoint,{
-    method:"GET", headers, redirect:"error", signal:AbortSignal.timeout(8000), cache:"no-store"
+    method:"GET", headers, redirect:"error", signal:AbortSignal.timeout(8000)
   });
   let account;
   try {
@@ -47,11 +51,13 @@ export async function handle(request, assets, upstream = fetch) {
     if (response.status === 401 || response.status === 403) {
       return json({error:"Alpaca rejected these credentials. Use keys from its Paper Trading dashboard."},401);
     }
-    if (!response.ok) throw new Error();
+    if (!response.ok) {
+      return json({error:"Alpaca returned HTTP " + response.status + " while checking the paper account."},502);
+    }
     account = await response.json();
     if (typeof account.status !== "string" || !/^[A-Z_]{1,40}$/.test(account.status)) throw new Error();
   } catch {
-    return json({error:"Could not verify the paper account. Try again shortly."},502);
+    return json({error:"Lightmare could not complete the request to Alpaca. This error does not indicate that your paper keys are invalid."},502);
   }
   const result = {status:account.status,symbol,quote:null,quoteMessage:"Alpaca did not return a valid two-sided IEX quote."};
   try {
