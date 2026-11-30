@@ -1,0 +1,81 @@
+name: Alpaca paper portfolio health
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/alpaca-paper-health.yml']
+  schedule:
+    - cron: '17 * * * *'
+
+permissions: {}
+
+concurrency:
+  group: alpaca-paper-health
+  cancel-in-progress: false
+
+jobs:
+  broker-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check paper account and order visibility
+        env:
+          ALPACA_PAPER_KEY_ID: ${{ secrets.ALPACA_PAPER_KEY_ID }}
+          ALPACA_PAPER_SECRET_KEY: ${{ secrets.ALPACA_PAPER_SECRET_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          import { appendFileSync } from "node:fs";
+
+          const key = process.env.ALPACA_PAPER_KEY_ID;
+          const secret = process.env.ALPACA_PAPER_SECRET_KEY;
+          const origin = "https://paper-api.alpaca.markets";
+
+          async function read(path, optional = false) {
+            const response = await fetch(origin + path, {
+              headers: {"APCA-API-KEY-ID": key, "APCA-API-SECRET-KEY": secret},
+              redirect: "error",
+              signal: AbortSignal.timeout(8000)
+            });
+            if (optional && response.status === 404) return null;
+            if (!response.ok) throw Error("Alpaca paper response HTTP " + response.status + ".");
+            return response.json();
+          }
+
+          try {
+            if (!key || !secret) throw Error("Paper credentials missing.");
+            const [account, clock, positions, orders, buy, sell] = await Promise.all([
+              read("/v2/account"),
+              read("/v2/clock"),
+              read("/v2/positions"),
+              read("/v2/orders?status=open&limit=1"),
+              read("/v2/orders:by_client_order_id?client_order_id=lm-paper-backgroundv1-buy", true),
+              read("/v2/orders:by_client_order_id?client_order_id=lm-paper-backgroundv1-sell", true)
+            ]);
+            if (account?.status !== "ACTIVE" || account.trading_blocked !== false) {
+              throw Error("Paper account is not active and unrestricted.");
+            }
+            if (!Array.isArray(positions) || !Array.isArray(orders) || typeof clock?.is_open !== "boolean") {
+              throw Error("Broker state could not be verified.");
+            }
+            const complete = buy?.status === "filled" && sell?.status === "filled" &&
+              buy.side === "buy" && sell.side === "sell" && buy.symbol === "AAPL" &&
+              sell.symbol === "AAPL" && Number(buy.filled_qty) > 0 &&
+              Number(buy.filled_qty) === Number(sell.filled_qty);
+            const inProgress = Boolean(buy || sell) && !complete;
+            const lines = [
+              "Paper broker read check passed: account, clock, positions and orders reachable.",
+              complete ? "One-time paper round trip: both fills verified." :
+                inProgress ? "One-time paper round trip: incomplete. Review Alpaca Paper Orders." :
+                  "One-time paper round trip: awaiting first order."
+            ];
+            for (const line of lines) console.log(line);
+            appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n\n") + "\n");
+            if (inProgress && !clock.is_open) process.exitCode = 1;
+          } catch (error) {
+            const message = error instanceof Error && /^(Alpaca paper response HTTP \d+\.|Paper credentials missing\.|Paper account is not active and unrestricted\.|Broker state could not be verified\.)$/.test(error.message)
+              ? error.message : "Paper broker health check could not complete.";
+            console.error(message);
+            process.exitCode = 1;
+          }
+          JS
