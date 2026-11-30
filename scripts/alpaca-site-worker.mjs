@@ -15,6 +15,6 @@ export function handle(request, assets) {
     return new Response("Method not allowed", {status:405});
   }
   return new Response(request.method === "HEAD" ? null : asset.body, {
-    headers: { ...(path.startsWith("/alpaca-paper.") ? secureHeaders : {}), "Content-Type": asset.type }
+    headers: { ...(/^\/alpaca-paper(?:[.-])/.test(path) ? secureHeaders : {}), "Content-Type": asset.type }
   });
 }
