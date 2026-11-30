@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpaca Paper Round Trip | Lightmare</title>
+<link rel="stylesheet" href="/alpaca-paper.css">
+<script type="module" src="/alpaca-paper-roundtrip.mjs"></script>
+</head>
+<body>
+<main>
+<a href="/">Lightmare command deck</a>
+<h1>Alpaca paper round trip</h1>
+<p>Buy $5 of AAPL with simulated funds, wait for Alpaca’s fill, then sell the shares that filled. This tests the order workflow. Keep this tab open while it runs.</p>
+<form id="roundtrip-form" autocomplete="off">
+<label for="key">Paper key ID</label>
+<input id="key" type="password" required maxlength="256" autocomplete="off" autocapitalize="off" spellcheck="false">
+<label for="secret">Paper secret</label>
+<input id="secret" type="password" required maxlength="256" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button id="execute" type="submit" disabled>Buy and sell $5 in paper mode</button>
+</form>
+<noscript>Enable JavaScript to run the paper test.</noscript>
+<p id="status" role="status"></p>
+<section aria-label="Paper fill receipt">
+<h2>Last test receipt</h2>
+<div id="receipt" aria-live="polite"></div>
+<button id="download" type="button" hidden>Download receipt</button>
+</section>
+<p class="note">If the run is interrupted, reopen this page and resume with the same paper account. Check Alpaca Paper Orders before manually trading AAPL while a test is pending.</p>
+</main>
+</body>
+</html>
