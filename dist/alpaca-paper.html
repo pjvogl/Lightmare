@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpaca Paper Connection | Lightmare</title>
+<link rel="stylesheet" href="/alpaca-paper.css">
+<script defer src="/alpaca-paper.js"></script>
+</head>
+<body>
+<main>
+<a href="/">Lightmare command deck</a>
+<h1>Test Alpaca Paper Connection</h1>
+<p>Enter the key ID and secret from Alpaca’s Paper Trading dashboard. Lightmare uses them for this check and clears the form after submission.</p>
+<form id="paper-form" autocomplete="off">
+<label for="key">Paper key ID</label>
+<input id="key" type="password" required maxlength="256" autocomplete="off" autocapitalize="off" spellcheck="false">
+<label for="secret">Paper secret</label>
+<input id="secret" type="password" required maxlength="256" autocomplete="off" autocapitalize="off" spellcheck="false">
+<label for="symbol">Stock symbol to check</label>
+<input id="symbol" value="AAPL" required maxlength="10" autocapitalize="characters" spellcheck="false">
+<button type="submit" disabled>Test connection</button>
+</form>
+<noscript>Enable JavaScript to run the connection check.</noscript>
+<p id="status" role="status"></p>
+<p class="note">Read-only check. No orders, deposits, or persistent connection.</p>
+</main>
+</body>
+</html>
