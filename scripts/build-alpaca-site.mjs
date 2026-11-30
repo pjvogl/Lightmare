@@ -10,5 +10,7 @@ const assets = Object.fromEntries(await Promise.all(files.filter(file => file.is
 ])));
 const worker = await readFile("scripts/alpaca-site-worker.mjs","utf8");
 await mkdir("dist/server",{recursive:true});
-await writeFile("dist/server/index.js",worker + "\nconst assets = " + JSON.stringify(assets) +
+const ledger = await readFile("scripts/paper-d1-ledger.mjs","utf8");
+const api = await readFile("scripts/paper-ledger-api.mjs","utf8");
+await writeFile("dist/server/index.js",ledger + "\n" + api + "\n" + worker + "\nconst assets = " + JSON.stringify(assets) +
   ";\nexport default { fetch(request, env) { return handle(request,assets,env); } };\n");
