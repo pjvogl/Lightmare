@@ -8,6 +8,9 @@ const secureHeaders = {
 
 export async function handle(request, assets, env = {}) {
   const url = new URL(request.url);
+  if (url.pathname.startsWith("/api/paper-ledger/") && url.pathname !== "/api/paper-ledger/status") {
+    return paperLedgerApi(request,env,url.pathname.split("/").at(-1));
+  }
   if (url.pathname === "/api/paper-ledger/status") {
     const headers = {"Cache-Control":"no-store"};
     if (request.method !== "GET") return new Response(null,{status:405,headers});
