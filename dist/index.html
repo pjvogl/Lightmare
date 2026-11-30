@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Lightmare paper-trading research desk"><title>Lightmare | Research Desk</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script><script type="module" src="research.mjs"></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Lightmare paper-trading research desk"><title>Lightmare | Research Desk</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script><script type="module" src="research.mjs"></script><script type="module" src="lab.mjs"></script></head>
 <body><div class="layout">
 <aside class="rail"><a class="brand" href="#desk"><span class="sigil">◈</span> LIGHTMARE</a><nav aria-label="Desk navigation"><a href="#desk" class="selected"><span>⌘</span> Command deck</a><a href="#market"><span>≋</span> Markets</a><a href="#agents"><span>◇</span> Agent roster</a><a href="#research"><span>⟐</span> Research</a><a href="#journal"><span>▤</span> Trade journal</a></nav><div class="rail-foot"><span class="dot"></span> Paper trading</div></aside>
 <main id="desk"><header class="top"><span>LIGHTMARE / RESEARCH DESK</span><div><span id="clock"></span><span class="mode">SIMULATION</span></div></header>
@@ -20,4 +20,16 @@
 <details><summary>Screening rules and evidence</summary><p class="hint">Pilot thresholds are $2 minimum share price, $5 million minimum average daily dollar volume, at most 20 basis points of spread, and a quote within five minutes before the cutoff. Require a dated, verified primary source and a positive net estimate even at double the cost allowance. Flag active halts and material dilution, delisting, or manipulation concerns for rejection. The forecast must come from a documented method evaluated on data it did not train on. One basis point is 0.01 percentage point.</p></details>
 </section>
 <section class="panel journal" id="journal"><div class="panel-head"><div><p class="eyebrow">DECISION RECORD</p><h2>Trade journal</h2></div><div class="switch" aria-label="Paper book"><button data-book="A" aria-pressed="true">Book A</button><button data-book="B" aria-pressed="false">Book B</button><button data-book="C" aria-pressed="false">Book C</button></div></div><p id="book-info" class="hint"></p><div class="table-wrap"><table><thead><tr><th>Session</th><th>Decision</th><th>Reason</th><th>Net P&L</th></tr></thead><tbody id="trades"></tbody></table></div></section>
-<footer>LIGHTMARE <span>Historical research records · Agent status updates reflect recorded work.</span></footer></main></div></body></html>
+<section class="panel journal" id="lab">
+<div class="panel-head"><div><p class="eyebrow">FORWARD PAPER TEST</p><h2>Catalyst &amp; execution journal</h2></div><span class="count">Paper only</span></div>
+<p class="hint">Import the scheduled scan's JSON report or a later report with verified open and close prices. Records are saved in this browser. The original decision is preserved when outcomes arrive.</p>
+<div class="symbols"><label>Scan report <input type="file" id="lab-import" accept=".json,application/json"></label><button id="lab-export" type="button">Export journal</button><a class="button" href="lab-template.json" download>Journal format</a></div>
+<p id="lab-status" role="status"></p><div id="lab-books" class="metrics"></div>
+<div class="table-wrap"><table><thead><tr><th>Session</th><th>A / B / C</th><th>AI decision impact</th><th>Gross intraday move</th><th>Shadow net</th></tr></thead><tbody id="lab-sessions"></tbody></table></div>
+<h3>Small-account execution test</h3>
+<label>Paper budget <select id="lab-budget"><option value="5">$5</option><option value="10">$10</option></select></label>
+<label> Fractional order minimum <input id="lab-minimum" type="number" value="1" min="0.01" step="0.01"></label>
+<p id="lab-shadow" class="hint"></p>
+<h3>Catalyst scorecard and scout referrals</h3><div class="table-wrap"><table><thead><tr><th>Symbol</th><th>Sector / catalyst</th><th>Evidence and risk</th><th>Quote at decision</th><th>Open to close</th></tr></thead><tbody id="lab-catalysts"></tbody></table></div>
+<h3>Broker readiness</h3><p class="hint">Broker disconnected. The paper budget is simulated. A brokerage account, verified order rules, and a quote source are required for a broker-connected test.</p>
+</section><footer>LIGHTMARE <span>Historical research records · Agent status updates reflect recorded work.</span></footer></main></div></body></html>
