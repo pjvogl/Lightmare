@@ -1,0 +1,40 @@
+name: Verify Alpaca live account access
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify live credentials without placing orders
+        env:
+          ALPACA_LIVE_KEY_ID: ${{ secrets.ALPACA_LIVE_KEY_ID }}
+          ALPACA_LIVE_SECRET_KEY: ${{ secrets.ALPACA_LIVE_SECRET_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          const { ALPACA_LIVE_KEY_ID: key, ALPACA_LIVE_SECRET_KEY: secret } = process.env;
+          if (!key || !secret) {
+            console.error("Live credentials are missing.");
+            process.exit(1);
+          }
+          const response = await fetch("https://api.alpaca.markets/v2/account", {
+            headers: { "APCA-API-KEY-ID": key, "APCA-API-SECRET-KEY": secret },
+            redirect: "error",
+            signal: AbortSignal.timeout(8000)
+          });
+          if (!response.ok) {
+            console.error("Live account lookup failed with HTTP " + response.status + ".");
+            process.exit(1);
+          }
+          const account = await response.json();
+          if (account.status !== "ACTIVE" || account.trading_blocked !== false ||
+              account.account_blocked !== false) {
+            console.error("Live credentials authenticated, but the account is inactive or blocked.");
+            process.exit(1);
+          }
+          console.log("Live authentication verified and account is active.");
+          JS
