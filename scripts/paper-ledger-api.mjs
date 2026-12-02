@@ -49,11 +49,17 @@ export async function paperLedgerApi(request,env,operation, now = Date.now()) {
       if (body.date !== date || cutoffPassed || body.book !== "C" || !["buy","cash"].includes(body.side)) {
         return reply({error:"Invalid session or entry window already open"},400);
       }
+      const expectedCutoff = `${date}T09:20:00`;
+      const cutoff = Date.parse(body.decisionAt);
+      const localCutoff = Number.isFinite(cutoff) ? new Intl.DateTimeFormat("sv-SE", {
+        timeZone:"America/New_York",dateStyle:"short",timeStyle:"medium"
+      }).format(cutoff).replace(" ","T") : null;
+      if (localCutoff !== expectedCutoff || cutoff > now) return reply({error:"Invalid research cutoff"},400);
       if (body.side === "buy" && (!symbolPattern.test(body.symbol ?? "") ||
           body.researchApproved !== true || typeof body.sourceUrl !== "string" ||
           !body.sourceUrl.startsWith("https://") || !(body.netBps>0) || typeof body.forecastMethod !== "string" ||
           !body.forecastMethod.trim() || !Number.isFinite(Date.parse(body.sourceAt)) ||
-          Date.parse(body.sourceAt)>now)) return reply({error:"Qualified evidence is required"},400);
+          Date.parse(body.sourceAt)>cutoff)) return reply({error:"Qualified evidence is required"},400);
       const evidence = JSON.stringify(body);
       const result = await env.DB.prepare(
         "INSERT INTO paper_sessions(session_date,book,side,symbol,recorded_at,evidence_json) VALUES(?,?,?,?,?,?) ON CONFLICT DO NOTHING"
