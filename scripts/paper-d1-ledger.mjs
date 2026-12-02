@@ -12,7 +12,7 @@ export function createPaperLedger(db) {
       const evidence = JSON.parse(row.evidence_json);
       return {
         date:row.session_date,book:row.book,side:row.side,symbol:row.symbol,
-        recordedAt:row.recorded_at,researchApproved:evidence.researchApproved === true
+        recordedAt:row.recorded_at,decisionAt:evidence.decisionAt,researchApproved:evidence.researchApproved === true
       };
     },
 
