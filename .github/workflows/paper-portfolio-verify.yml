@@ -1,0 +1,29 @@
+name: Lightmare paper portfolio verification
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/paper-portfolio-verify.yml
+      - scripts/run-paper-portfolio.mjs
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node --test scripts/paper-portfolio.test.mjs
+      - name: Check Alpaca Paper and private ledger access
+        env:
+          ALPACA_PAPER_KEY_ID: ${{ secrets.ALPACA_PAPER_KEY_ID }}
+          ALPACA_PAPER_SECRET_KEY: ${{ secrets.ALPACA_PAPER_SECRET_KEY }}
+          PAPER_RUNNER_TOKEN: ${{ secrets.PAPER_RUNNER_TOKEN }}
+          LIGHTMARE_SITE_ACCESS: ${{ secrets.LIGHTMARE_SITE_ACCESS }}
+        run: node scripts/run-paper-portfolio.mjs
