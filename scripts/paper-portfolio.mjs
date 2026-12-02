@@ -10,7 +10,10 @@ const time = value => typeof value === "string" ? Date.parse(value) : NaN;
 export function planEntry({decision, session, quote, asset, account, now}) {
   if (decision?.book !== "C" || decision.date !== session.date || decision.side !== "buy" ||
       !/^[A-Z][A-Z0-9.-]{0,9}$/.test(decision.symbol) || decision.researchApproved !== true ||
-      !Number.isFinite(time(decision.recordedAt)) || time(decision.recordedAt) > time(session.cutoff) ||
+      !Number.isFinite(time(decision.recordedAt)) ||
+      (decision.decisionAt == null ? time(decision.recordedAt) > time(session.cutoff) :
+        time(decision.decisionAt) !== time(session.cutoff) || time(decision.recordedAt) < time(session.cutoff) ||
+        time(decision.recordedAt) >= time(session.open)) ||
       time(decision.recordedAt) > now || !(now >= time(session.open) && now < time(session.entryDeadline))) return null;
   const {bid,ask,quotedAt} = quote ?? {};
   const age = now - time(quotedAt);
