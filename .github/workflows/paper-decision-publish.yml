@@ -1,0 +1,30 @@
+name: Publish Lightmare paper decision
+on:
+  workflow_dispatch:
+    inputs:
+      snapshot:
+        description: Locked premarket decision JSON from the trusted research publisher
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lightmare-paper-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Publish to the private paper ledger
+        env:
+          SNAPSHOT: ${{ inputs.snapshot }}
+          PAPER_PUBLISHER_TOKEN: ${{ secrets.PAPER_PUBLISHER_TOKEN }}
+          LIGHTMARE_SITE_ACCESS: ${{ secrets.LIGHTMARE_SITE_ACCESS }}
+        run: printf '%s' "$SNAPSHOT" | node scripts/publish-paper-decision.mjs
